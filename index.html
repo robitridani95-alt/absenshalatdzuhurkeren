@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absen Shalat Dzuhur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  :root{
+    --emerald-deep:#031712;
+    --emerald:#063b2e;
+    --emerald-light:#0c5c46;
+    --gold:#e8c874;
+    --gold-bright:#f5dfa0;
+    --gold-dark:#a9822f;
+    --cream:#f7f0dd;
+    --kaca:rgba(232,200,116,0.08);
+    --kaca-brd:rgba(232,200,116,0.35);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Cormorant Garamond',serif;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(232,200,116,0.14), transparent 55%),
+      linear-gradient(180deg,var(--emerald-deep) 0%, var(--emerald) 55%, #021009 100%);
+    background-attachment:fixed;
+    color:var(--cream);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:26px 14px 60px;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* motif geometris islami tipis di seluruh latar */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(232,200,116,0.035) 0 2px, transparent 2px 34px),
+      repeating-linear-gradient(-45deg, rgba(232,200,116,0.035) 0 2px, transparent 2px 34px);
+    pointer-events:none;
+    z-index:0;
+  }
+  h1,h2,.serif{font-family:'Cormorant Garamond',serif;}
+  .arab{font-family:'Amiri',serif;}
+
+  /* ===== HEADER + ILUSTRASI MASJID ===== */
+  .header{
+    text-align:center;
+    z-index:1;
+    margin-bottom:6px;
+    animation:fadeDown .7s ease;
+  }
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px);}to{opacity:1;transform:translateY(0);}}
+
+  .mosque-wrap{
+    position:relative;
+    width:260px;
+    max-width:70vw;
+    margin:0 auto 4px;
+  }
+  .mosque-glow{
+    position:absolute;
+    top:8%;
+    left:50%;
+    transform:translateX(-50%);
+    width:120px;height:120px;
+    background:radial-gradient(circle, rgba(245,223,160,0.5), transparent 70%);
+    filter:blur(6px);
+    animation:pulseGlow 4s ease-in-out infinite;
+    z-index:0;
+  }
+  @keyframes pulseGlow{
+    0%,100%{opacity:.55;transform:translateX(-50%) scale(1);}
+    50%{opacity:.95;transform:translateX(-50%) scale(1.15);}
+  }
+  .mosque-svg{position:relative;z-index:1;display:block;width:100%;}
+
+  .arab-title{
+    font-size:1.5rem;
+    color:var(--gold-bright);
+    margin:2px 0 0;
+    letter-spacing:1px;
+  }
+  .header h1{
+    margin:2px 0 0;
+    font-size:2rem;
+    font-weight:700;
+    letter-spacing:.5px;
+    color:var(--cream);
+    text-shadow:0 0 18px rgba(232,200,116,.35);
+  }
+  .header p{margin:6px 0 0;opacity:.75;font-size:.95rem;font-style:italic;}
+
+  .divider{
+    display:flex;align-items:center;gap:10px;
+    width:100%;max-width:340px;margin:14px 0 20px;
+    z-index:1;
+  }
+  .divider .line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+  .divider .diamond{
+    width:9px;height:9px;background:var(--gold);
+    transform:rotate(45deg);
+    box-shadow:0 0 8px rgba(232,200,116,.7);
+  }
+
+  .card{
+    z-index:1;
+    width:100%;
+    max-width:430px;
+    background:var(--kaca);
+    border:1px solid var(--kaca-brd);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    border-radius:20px;
+    padding:22px;
+    margin-bottom:18px;
+    box-shadow:0 12px 36px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+    animation:fadeUp .6s ease;
+    position:relative;
+  }
+  .card::after{
+    content:"";
+    position:absolute;inset:0;
+    border-radius:20px;
+    background:linear-gradient(135deg, rgba(232,200,116,.3), transparent 50%, transparent 50%, rgba(232,200,116,.1));
+    pointer-events:none;
+    opacity:.6;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+  #reader{
+    width:100%;
+    border-radius:16px;
+    overflow:hidden;
+    border:1.5px solid var(--kaca-brd);
+  }
+
+  .setup-row{display:flex;gap:8px;}
+  input[type=text]{
+    flex:1;
+    padding:11px 13px;
+    border-radius:10px;
+    border:1px solid var(--kaca-brd);
+    background:rgba(255,255,255,.05);
+    color:var(--cream);
+    font-size:.9rem;
+    font-family:inherit;
+  }
+  input[type=text]::placeholder{color:rgba(247,240,221,.45);}
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    padding:10px 18px;
+    font-weight:600;
+    font-size:.9rem;
+    font-family:'Cormorant Garamond',serif;
+    letter-spacing:.3px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  button:active{transform:scale(.96);}
+  .btn-emas{background:linear-gradient(135deg,var(--gold-bright),var(--gold-dark));color:#241a04;}
+  .btn-emas:hover{box-shadow:0 4px 16px rgba(232,200,116,.45);}
+  .btn-outline{background:transparent;border:1px solid var(--kaca-brd);color:var(--cream);}
+
+  .log-title{
+    font-size:1.05rem;font-weight:700;margin:0 0 12px;
+    display:flex;justify-content:space-between;align-items:center;
+    color:var(--gold-bright);
+  }
+
+  .status-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:.82rem;padding:5px 12px;border-radius:999px;
+    background:rgba(255,255,255,.06);margin-top:12px;
+    border:1px solid rgba(232,200,116,.2);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#f87171;}
+  .dot.on{background:#4ade80;box-shadow:0 0 8px #4ade80;}
+
+  .hasil{
+    z-index:1;width:100%;max-width:430px;
+    border-radius:20px;padding:26px;text-align:center;
+    display:none;
+    border:1px solid var(--kaca-brd);
+    animation:pop .35s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+  .hasil.show{display:block;}
+  .hasil h2{margin:.2em 0;font-size:1.4rem;font-weight:600;}
+  .hasil .nama{font-size:1.35rem;font-weight:700;color:var(--gold-bright);}
+  .hasil .sub{opacity:.85;font-size:.95rem;}
+  .hasil .icon{font-size:2.8rem;}
+
+  .ok{background:linear-gradient(135deg,#0f5132,#083823);}
+  .telat{background:linear-gradient(135deg,#8a5a12,#5c3a0c);}
+  .dup{background:linear-gradient(135deg,#155e75,#0b3a49);}
+  .err{background:linear-gradient(135deg,#7f1d1d,#4c0f0f);}
+
+  .log-item{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.045);
+    margin-bottom:7px;font-size:.9rem;
+    border:1px solid rgba(232,200,116,.08);
+    animation:fadeUp .3s ease;
+  }
+  .log-item b{font-weight:700;color:var(--cream);}
+  .badge-mini{padding:2px 9px;border-radius:999px;font-size:.7rem;font-weight:700;}
+  .badge-hadir{background:#0f5132;color:#d6f5e2;}
+  .badge-terlambat{background:#8a5a12;color:#fbe6bd;}
+  .empty{opacity:.6;font-size:.85rem;text-align:center;padding:12px 0;}
+
+  a.link-generate{color:var(--gold-bright);font-size:.9rem;text-decoration:none;}
+  a.link-generate:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="mosque-wrap">
+      <div class="mosque-glow"></div>
+      <svg class="mosque-svg" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f5dfa0"/>
+            <stop offset="100%" stop-color="#a9822f"/>
+          </linearGradient>
+        </defs>
+        <!-- bulan sabit -->
+        <path d="M130 8 a10 10 0 1 0 0.1 0 a7.5 7.5 0 1 1 -0.1 0" fill="url(#gold)"/>
+        <!-- puncak kubah -->
+        <line x1="130" y1="18" x2="130" y2="30" stroke="url(#gold)" stroke-width="2"/>
+        <!-- kubah utama -->
+        <path d="M92 66 C92 34 168 34 168 66 Z" fill="url(#gold)"/>
+        <ellipse cx="130" cy="66" rx="38" ry="7" fill="url(#gold)" opacity=".9"/>
+        <!-- badan bangunan tengah -->
+        <rect x="100" y="66" width="60" height="46" fill="url(#gold)" opacity=".85"/>
+        <path d="M120 112 a10 12 0 0 1 20 0 Z" fill="#031712"/>
+        <rect x="112" y="90" width="10" height="14" fill="#031712" opacity=".8"/>
+        <rect x="138" y="90" width="10" height="14" fill="#031712" opacity=".8"/>
+        <!-- menara kiri -->
+        <rect x="46" y="72" width="12" height="46" fill="url(#gold)" opacity=".75"/>
+        <polygon points="40,72 64,72 52,52" fill="url(#gold)" opacity=".85"/>
+        <line x1="52" y1="52" x2="52" y2="42" stroke="url(#gold)" stroke-width="2"/>
+        <circle cx="52" cy="40" r="3" fill="url(#gold)"/>
+        <rect x="50" y="94" width="8" height="10" fill="#031712" opacity=".7"/>
+        <!-- menara kanan -->
+        <rect x="202" y="72" width="12" height="46" fill="url(#gold)" opacity=".75"/>
+        <polygon points="196,72 220,72 208,52" fill="url(#gold)" opacity=".85"/>
+        <line x1="208" y1="52" x2="208" y2="42" stroke="url(#gold)" stroke-width="2"/>
+        <circle cx="208" cy="40" r="3" fill="url(#gold)"/>
+        <rect x="204" y="94" width="8" height="10" fill="#031712" opacity=".7"/>
+        <!-- sayap bangunan -->
+        <rect x="70" y="88" width="30" height="30" fill="url(#gold)" opacity=".55"/>
+        <rect x="160" y="88" width="30" height="30" fill="url(#gold)" opacity=".55"/>
+        <!-- garis dasar -->
+        <line x1="30" y1="118" x2="230" y2="118" stroke="url(#gold)" stroke-width="1.5" opacity=".6"/>
+      </svg>
+    </div>
+    <div class="arab-title arab">SMKN RAKIT KULIM</div>
+    <h1>Absen Shalat Dzuhur</h1>
+    <p>Scan barcode kartu siswa untuk mencatat kehadiran</p>
+  </div>
+
+  <div class="divider"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+
+  <!-- STATUS KONEKSI SERVER -->
+  <div class="card" id="cardSetup">
+    <div class="log-title">⚙ Koneksi Server</div>
+    <div class="status-badge"><span class="dot" id="dotStatus"></span><span id="txtStatus">Belum terhubung</span></div>
+  </div>
+
+  <!-- SCANNER -->
+  <div class="card">
+    <div class="log-title">
+      ⌖ Kamera Scanner
+      <button class="btn-outline" id="btnToggleCam" onclick="toggleCamera()">Mulai</button>
+    </div>
+    <div id="reader"></div>
+  </div>
+
+  <!-- HASIL SCAN -->
+  <div class="hasil" id="hasilBox">
+    <div class="icon" id="hasilIcon">✅</div>
+    <div class="nama" id="hasilNama">-</div>
+    <div class="sub" id="hasilKelas">-</div>
+    <h2 id="hasilPesan">-</h2>
+  </div>
+
+  <!-- LOG HARI INI -->
+  <div class="card">
+    <div class="log-title">☰ Absen Hari Ini <button class="btn-outline" onclick="muatRekap()">Refresh</button></div>
+    <div id="logList"><div class="empty">Belum ada data</div></div>
+  </div>
+
+  <p style="z-index:1;"><a class="link-generate" href="generate-barcode.html">→ Buka halaman cetak barcode siswa</a></p>
+  <p style="z-index:1;"><a class="link-generate" href="admin.html">CREATED BY ROBI TRIDANI</a></p>
+
+<script>
+// =====================================================
+// GANTI URL DI BAWAH INI DENGAN URL WEB APP HASIL DEPLOY
+// Code.gs Anda (Deploy > Kelola Deployment > Web App URL)
+// =====================================================
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx3tZhX4zZbSopLzFTMPrMrTOl0iopCy2M6kf1UujKLEpxQd4tJbSSzSh9aVWgrkN1dLA/exec';
+
+let html5Qr = null;
+let kameraAktif = false;
+let sedangProses = false;
+
+async function cekKoneksi(){
+  if(!WEB_APP_URL || WEB_APP_URL.indexOf('GANTI_DENGAN') === 0){ setStatus(false, 'URL belum diatur di kode'); return; }
+  try{
+    const res = await fetch(WEB_APP_URL + '?action=cekStatus');
+    const data = await res.json();
+    if(data.status === 'ok'){
+      setStatus(true, 'Terhubung • ' + data.waktu);
+      muatRekap();
+    } else {
+      setStatus(false, 'Gagal terhubung');
+    }
+  }catch(e){
+    setStatus(false, 'Gagal terhubung (cek URL / deploy)');
+  }
+}
+
+function setStatus(ok, teks){
+  document.getElementById('dotStatus').className = 'dot' + (ok ? ' on' : '');
+  document.getElementById('txtStatus').innerText = teks;
+}
+
+function toggleCamera(){
+  unlockSuara();
+  if(kameraAktif){ stopCamera(); } else { startCamera(); }
+}
+
+/** Buka "kunci" audio browser (perlu 1x gesture user) supaya TTS pasti bisa bunyi otomatis nanti */
+function unlockSuara(){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    const kosong = new SpeechSynthesisUtterance(' ');
+    kosong.volume = 0;
+    speechSynthesis.speak(kosong);
+  }catch(e){}
+}
+
+function startCamera(){
+  if(!WEB_APP_URL || WEB_APP_URL.indexOf('GANTI_DENGAN') === 0){ alert('URL Web App belum diatur di dalam kode (cari WEB_APP_URL).'); return; }
+  html5Qr = new Html5Qrcode("reader", { formatsToSupport: [
+    Html5QrcodeSupportedFormats.CODE_128,
+    Html5QrcodeSupportedFormats.CODE_39,
+    Html5QrcodeSupportedFormats.EAN_13,
+    Html5QrcodeSupportedFormats.EAN_8,
+    Html5QrcodeSupportedFormats.UPC_A,
+    Html5QrcodeSupportedFormats.UPC_E,
+    Html5QrcodeSupportedFormats.QR_CODE
+  ]});
+  html5Qr.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 260, height: 160 } },
+    onScanSukses,
+    () => {}
+  ).then(()=>{
+    kameraAktif = true;
+    document.getElementById('btnToggleCam').innerText = 'Berhenti';
+  }).catch(err=>{
+    alert('Tidak bisa mengakses kamera: ' + err + '\\nPastikan halaman dibuka via HTTPS atau localhost, dan izin kamera diberikan.');
+  });
+}
+
+function stopCamera(){
+  if(html5Qr){
+    html5Qr.stop().then(()=>{
+      html5Qr.clear();
+      kameraAktif = false;
+      document.getElementById('btnToggleCam').innerText = 'Mulai';
+    });
+  }
+}
+
+function onScanSukses(decodedText){
+  if(sedangProses) return;
+  sedangProses = true;
+  beep();
+  kirimAbsen(decodedText);
+}
+
+function beep(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.2, ctx.currentTime);
+    o.start(); o.stop(ctx.currentTime + 0.15);
+  }catch(e){}
+}
+
+/** Ucapkan otomatis via suara ketika absen berhasil dicatat */
+function ucapkanSukses(nama){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel(); // hentikan ucapan sebelumnya kalau masih jalan
+    const teks = 'Alhamdulillah, ' + nama + ', sudah shalat Dzuhur';
+
+    const bicara = () => {
+      const ucap = new SpeechSynthesisUtterance(teks);
+      ucap.lang = 'id-ID';
+      ucap.rate = 0.95;
+      ucap.pitch = 1.05;
+      ucap.volume = 1;
+      const suara = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
+      if(suara) ucap.voice = suara; // kalau tidak ketemu suara Indonesia, tetap diucapkan pakai suara default
+      speechSynthesis.speak(ucap);
+    };
+
+    // di beberapa browser (terutama Android), daftar suara butuh sedikit waktu untuk siap
+    if(speechSynthesis.getVoices().length){
+      bicara();
+    } else {
+      speechSynthesis.onvoiceschanged = bicara;
+      setTimeout(bicara, 300); // fallback kalau event onvoiceschanged tidak terpanggil
+    }
+  }catch(e){}
+}
+
+async function kirimAbsen(kode){
+  try{
+    const res = await fetch(WEB_APP_URL + '?action=absen&kode=' + encodeURIComponent(kode));
+    const data = await res.json();
+    tampilkanHasil(data);
+    muatRekap();
+  }catch(e){
+    tampilkanHasil({ status:'error', pesan:'Gagal menghubungi server' });
+  }
+  setTimeout(()=>{ sedangProses = false; }, 2500);
+}
+
+function tampilkanHasil(data){
+  const box = document.getElementById('hasilBox');
+  box.className = 'hasil show';
+  let icon = '✅';
+  if(data.status === 'ok'){
+    box.classList.add(data.statusAbsen === 'Terlambat' ? 'telat' : 'ok');
+    icon = data.statusAbsen === 'Terlambat' ? '⏰' : '✅';
+    ucapkanSukses(data.nama || 'Ananda');
+  } else if(data.status === 'duplikat'){
+    box.classList.add('dup'); icon = 'ℹ';
+  } else {
+    box.classList.add('err'); icon = '✕';
+  }
+  document.getElementById('hasilIcon').innerText = icon;
+  document.getElementById('hasilNama').innerText = data.nama || '-';
+  document.getElementById('hasilKelas').innerText = data.kelas ? ('Kelas ' + data.kelas) : '';
+  document.getElementById('hasilPesan').innerText = data.pesan || '';
+
+  setTimeout(()=>{ box.className = 'hasil'; }, 3500);
+}
+
+async function muatRekap(){
+  if(!WEB_APP_URL || WEB_APP_URL.indexOf('GANTI_DENGAN') === 0) return;
+  try{
+    const res = await fetch(WEB_APP_URL + '?action=rekap');
+    const data = await res.json();
+    const list = document.getElementById('logList');
+    if(!data.data || data.data.length === 0){
+      list.innerHTML = '<div class="empty">Belum ada data</div>';
+      return;
+    }
+    list.innerHTML = data.data.map(item => `
+      <div class="log-item">
+        <span><b>${item.nama}</b> · ${item.kelas}</span>
+        <span>
+          <span class="badge-mini ${item.status === 'Terlambat' ? 'badge-terlambat' : 'badge-hadir'}">${item.status}</span>
+          <span style="opacity:.7;margin-left:6px;">${item.jam}</span>
+        </span>
+      </div>`).join('');
+  }catch(e){}
+}
+
+cekKoneksi();
+</script>
+</body>
+</html>
